@@ -573,7 +573,7 @@ $("auth-toggle").onclick = () => {
   registering = !registering;
   $("registration").hidden = !registering;
   $("a-name").required = $("a-village").required = registering;
-  $("a-password").minLength = registering ? 15 : 1;
+  $("a-password").minLength = registering ? 8 : 1;
   $("a-password").autocomplete = registering
     ? "new-password"
     : "current-password";

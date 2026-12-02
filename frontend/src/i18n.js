@@ -118,7 +118,7 @@ const en = {
   name: "Your name",
   village: "Village",
   passwordHint:
-    "New accounts require a password of 15–128 characters. Names are self-declared, not verified.",
+    "Use 8–128 characters with an uppercase letter (A–Z), a lowercase letter (a–z), a digit (0–9) and a special character.",
   close: "Close",
   account: "Your account",
   accountNotice:

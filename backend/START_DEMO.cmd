@@ -31,7 +31,7 @@ if errorlevel 1 (
 echo.
 echo Opening http://127.0.0.1:8001/demo
 echo Keep this window open while you use the demo. Press Ctrl+C to stop.
-"%DEMO_PYTHON%" -m mandiwise_transport.presentation
+"%DEMO_PYTHON%" -m mandiwise_transport.presentation %1
 if errorlevel 1 (
     echo The server could not start. If port 8001 is in use, close the previous demo window.
     pause

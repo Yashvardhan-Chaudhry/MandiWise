@@ -83,7 +83,7 @@ function App() {
     }),
     [route, setRoute] = useState(location.hash.slice(1) || "home"),
     [user, setUser] = useState(null),
-    [auth, setAuth] = useState(false),
+    [checkingSession, setCheckingSession] = useState(true),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const t = translator(locale),
@@ -110,7 +110,7 @@ function App() {
       .then(setUser)
       .catch((e) => {
         if (e.status !== 401) setError(e.message);
-      });
+      }).finally(() => setCheckingSession(false));
   }, []);
   const run = async (fn) => {
     if (guard.current) return;
@@ -131,7 +131,6 @@ function App() {
   };
   const requireUser = () => {
     if (user) return true;
-    setAuth(true);
     return false;
   };
   const value = {
@@ -142,10 +141,12 @@ function App() {
     busy,
     go,
     requireUser,
-    setAuth,
+    setError,
     error,
   };
   const section = route.split("/")[0];
+  if (checkingSession) return <main role="status">{t("loading")}</main>;
+  if (!user) return <Context.Provider value={value}><Auth /></Context.Provider>;
   return (
     <Context.Provider value={value}>
       <a className="skip" href="#main">
@@ -225,7 +226,6 @@ function App() {
                   </option>
                 ))}
               </select>
-              {user ? (
                 <>
                   <span className="user-name">{user.name}</span>
                   <Button
@@ -241,9 +241,6 @@ function App() {
                     {t("logout")}
                   </Button>
                 </>
-              ) : (
-                <Button onClick={() => setAuth(true)}>{t("login")}</Button>
-              )}
             </div>
           </header>
           <main id="main" tabIndex="-1">
@@ -289,7 +286,6 @@ function App() {
           </footer>
         </div>
       </div>
-      {auth && <Auth close={() => setAuth(false)} />}
     </Context.Provider>
   );
 }
@@ -715,17 +711,16 @@ function Quote({ result }) {
     </section>
   );
 }
-function Auth({ close }) {
-  const { t, run, setUser, busy, error } = useApp();
+function Auth() {
+  const { t, run, setUser, busy, error, setError } = useApp();
   const [register, setRegister] = useState(false);
-  const dialog = useRef(null);
-  useEffect(() => {
-    dialog.current.showModal();
-    const el = dialog.current;
-    return () => el.close();
-  }, []);
   return (
-    <dialog ref={dialog} onCancel={close}>
+    <main className="account-entry">
+      <section className="account-story">
+        <h1>MandiWise</h1>
+        <p className="account-tagline">{t("welcome")}</p>
+        <p>{t("intro")}</p>
+      </section>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -734,15 +729,11 @@ function Auth({ close }) {
             setUser(
               await api(`/portal/api/${register ? "register" : "login"}`, body),
             );
-            close();
           });
         }}
       >
         <div className="heading">
           <h2>{t(register ? "register" : "login")}</h2>
-          <button type="button" onClick={close} aria-label={t("close")}>
-            ×
-          </button>
         </div>
         {register && (
           <>
@@ -767,15 +758,16 @@ function Auth({ close }) {
           name="password"
           required
           type="password"
-          minLength={register ? 15 : 1}
+          minLength={register ? 8 : 1}
+          pattern={register ? String.raw`(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[\p{P}\p{S}]).{8,128}` : undefined}
           maxLength={128}
           autoComplete={register ? "new-password" : "current-password"}
         />
-        <p className="muted">{t("passwordHint")}</p>
+        {register && <p className="muted">{t("passwordHint")}</p>}
         <Button type="submit">
           {busy ? t("working") : t(register ? "register" : "login")}
         </Button>
-        <Button secondary onClick={() => setRegister(!register)}>
+        <Button secondary onClick={() => { setError(""); setRegister(!register); }}>
           {t(register ? "login" : "register")}
         </Button>
         {error && (
@@ -784,7 +776,7 @@ function Auth({ close }) {
           </p>
         )}
       </form>
-    </dialog>
+    </main>
   );
 }
 function LotFields() {
@@ -1421,7 +1413,7 @@ function Help() {
         prototype does not book a driver, collect payment or verify farmer
         identities.
       </Notice>
-      <a href="http://127.0.0.1:8001/demo" target="_blank" rel="noreferrer">
+      <a href={import.meta.env.DEV ? "http://127.0.0.1:8001/demo" : "/demo"} target="_blank" rel="noreferrer">
         Open the original calculator ↗
       </a>
     </>

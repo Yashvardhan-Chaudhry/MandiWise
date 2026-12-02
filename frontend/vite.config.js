@@ -20,6 +20,7 @@ const proxy = Object.fromEntries(
   ]),
 );
 export default defineConfig({
+  build: { assetsDir: "client-assets" },
   resolve: { preserveSymlinks: true },
   server: { proxy },
   preview: { proxy },

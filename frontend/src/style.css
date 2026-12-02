@@ -1058,3 +1058,19 @@ footer {
 .ranking-results {
   overflow-wrap: anywhere;
 }
+.account-entry {
+  min-height: 100svh; display: grid; grid-template-columns: 1.1fr 1fr;
+  align-items: center; gap: clamp(2rem, 7vw, 8rem); max-width: none;
+  padding: clamp(1.5rem, 7vw, 8rem);
+  background: radial-gradient(circle at 15% 75%, #356c54, transparent 48%), #103c32;
+}
+.account-story { color: #f6f4df; max-width: 34rem; }
+.account-story h1 { font: 700 clamp(2.8rem, 6.4vw, 6.2rem)/1.05 Georgia, serif; letter-spacing: -.045em; color: #e4ce84; margin: 0 0 1rem; }
+.account-story .account-tagline { font: 500 clamp(1.35rem, 2.3vw, 2rem)/1.25 Georgia, serif; color: inherit; margin: 0 0 .75rem; }
+.account-story p { color: #e1e9d9; line-height: 1.65; }
+.account-entry form { background: #fffdf6; padding: clamp(1.4rem, 4vw, 3rem); border-radius: 20px; display: grid; gap: 1rem; box-shadow: 0 22px 60px #08261f55; }
+.hero { border-bottom: 4px solid #d9bc73; }
+@media (max-width: 760px) {
+  .account-entry { grid-template-columns: 1fr; align-content: center; gap: 1.5rem; }
+  .account-story h1 { margin-top: .75rem; }
+}

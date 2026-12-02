@@ -5,7 +5,7 @@ from typing import Annotated
 
 import jwt
 from fastapi import Depends, FastAPI, Query, Request
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select, text
@@ -127,8 +127,14 @@ def create_app(database_url=None, jwt_secret=None, data_dir=None):
     app.state.data_dir = Path(data_dir or os.getenv("MANDIWISE_DATA_DIR") or DEFAULT_DATA_DIR)
     app.state.pricing_inputs = None
 
+    client_dir = os.getenv("MANDIWISE_CLIENT_DIR")
+    if client_dir:
+        app.mount("/client-assets", StaticFiles(directory=Path(client_dir) / "client-assets"))
+
     @app.get("/", include_in_schema=False)
     def home():
+        if client_dir:
+            return FileResponse(Path(client_dir) / "index.html", headers={"Cache-Control": "no-cache"})
         return RedirectResponse("/demo")
 
     @app.exception_handler(svc.DomainError)
