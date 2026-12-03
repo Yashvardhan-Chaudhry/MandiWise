@@ -94,7 +94,7 @@ AGMARKNET portal, that Mandi B 60\,km away pays INR 1,380 per quintal
 while Mandi A 20\,km away pays INR 1,200. That does not answer the
 farmer's question: \emph{where do I keep the most money?} Commission and
 market fee scale with the sale value; transport is bought in whole
-vehicles, so its cost per quintal jumps at capacity boundaries. MandiWise
+vehicles, so its cost per quintal jumps at capacity boundaries. MandiWise\footnote{\raggedright Project source: \url{https://github.com/Yashvardhan-Chaudhry/MandiWise}\\ Live pilot: \url{https://mandiwise-1msv.onrender.com/}}
 answers three questions, in order: where the net is highest, whether
 anyone at a mandi is actually buying the crop, and whether the farmer can
 share a vehicle with neighbours bound the same way.
@@ -175,7 +175,7 @@ API reads them and delegates all arithmetic to a framework-free engine.}
 
 \begin{figure}[!t]
 \centering
-\resizebox{\columnwidth}{!}{%
+\resizebox{0.88\columnwidth}{!}{%
 \begin{tikzpicture}[
     uc/.style={ellipse, draw, minimum width=27mm, minimum height=6mm,
         font=\scriptsize, inner sep=1pt},
@@ -232,7 +232,7 @@ in the last 30 days of history, is separately informative
 \begin{figure}[!t]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=\columnwidth, height=4.1cm,
+\begin{axis}[width=\columnwidth, height=3.3cm,
     xmin=2023.75, xmax=2025.85, ymin=0,
     xtick={2024,2024.5,2025,2025.5},
     xticklabels={Jan 2024, Jul 2024, Jan 2025, Jul 2025},
@@ -258,7 +258,7 @@ shaded gap has a median of 81.1\% over 107 weeks. \cedaline\cedalogo}
 \begin{figure}[!t]
 \centering
 \begin{tikzpicture}
-\begin{axis}[name=hist, width=0.53\columnwidth, height=4.2cm,
+\begin{axis}[name=hist, width=0.53\columnwidth, height=3.5cm,
     ybar, bar width=3.2pt, bar shift=0pt,
     xmin=-5, xmax=215, ymin=0,
     xtick={0,50,100,150,200}, xticklabels={0,50,100,150,200+},
@@ -272,7 +272,7 @@ shaded gap has a median of 81.1\% over 107 weeks. \cedaline\cedalogo}
     node[above, font=\tiny] {median};
 \end{axis}
 \begin{axis}[at={(hist.east)}, anchor=west, xshift=1.45cm,
-    width=0.44\columnwidth, height=4.2cm,
+    width=0.44\columnwidth, height=3.5cm,
     xbar, bar width=4pt, xmin=0, xmax=100,
     ytick=data, y dir=reverse,
     yticklabels from table={\croptable}{label},
@@ -292,7 +292,7 @@ bar). (b) Median dispersion by crop, historical data. \cedaline\cedalogo}
 \begin{figure}[!t]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=0.86\columnwidth, height=4.3cm,
+\begin{axis}[width=0.86\columnwidth, height=3.1cm,
     enlargelimits=false,
     colormap={liq}{rgb255=(247,247,240) rgb255=(120,190,110) rgb255=(20,90,50)},
     colorbar, colorbar style={width=0.18cm, font=\tiny,
@@ -366,7 +366,7 @@ for the space they use.
 \begin{figure}[!t]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=\columnwidth, height=4.3cm,
+\begin{axis}[width=\columnwidth, height=3.3cm,
     xmin=0, xmax=150, ymin=0, ymax=200,
     xlabel={Load (quintals), 60\,km trip}, ylabel={INR per quintal},
     legend style={at={(0.98,0.98)}, anchor=north east, font=\scriptsize,
@@ -395,9 +395,9 @@ INR 1,350. Rates are unsourced placeholders.}
 % =========================================================
 \section{Implementation}
 \label{sec:impl}
-The backend is Python with FastAPI~\cite{fastapi}, SQLAlchemy and
-Alembic~\cite{sqlalchemy}; local runs use SQLite and continuous
-integration also runs PostgreSQL~\cite{postgresql}. Passwords are hashed
+The backend is Python with FastAPI~\cite{software}, SQLAlchemy and
+Alembic~\cite{software}; local runs use SQLite and continuous
+integration also runs PostgreSQL~\cite{software}. Passwords are hashed
 with scrypt~\cite{scrypt}, sessions live in HttpOnly SameSite cookies,
 every cookie-authenticated write needs a custom header and a matching
 Origin, and sign-in is throttled. Table~\ref{tab:status} traces the
@@ -429,8 +429,8 @@ Deploy and ingest & Partial & Render pilot; daily pulls planned\\
 \end{tabular}
 \end{table}
 
-\textbf{Frontend.} The React~\cite{react} client, built with
-Vite~\cite{vite}, replaces two plain server-rendered pages that the
+\textbf{Frontend.} The React~\cite{software} client, built with
+Vite~\cite{software}, replaces two plain server-rendered pages that the
 previous review found unfinished. It has nine routes: overview,
 \emph{choose a mandi}, price explorer, transport calculator, pool
 discovery, my trips, new trip, trip detail and help. On \emph{choose a
@@ -451,13 +451,12 @@ React client and FastAPI service from the same origin.
 
 \begin{figure*}[!t]
 \centering
-\screenshot{fig_ranking}{height=7.6cm}\hspace{1.2em}%
-\screenshot{fig_ranking_mobile}{height=7.6cm}
-\caption{The \emph{choose a mandi} screen on desktop (left) and a
-390-pixel phone (right), driven against the live ranking API: 40 quintals
-of potato, three Punjab mandis from the committed September 2026 snapshots.
-The distances were typed in for illustration, the prices are flagged as
-stale, and every placeholder-rate warning from the server is shown.}
+\screenshot{fig_ranking}{height=5.3cm}\hspace{1.2em}%
+\screenshot{fig_ranking_mobile}{height=5.3cm}
+\caption{\emph{Choose a mandi} on desktop (left) and a 390-pixel phone
+(right), against the live ranking API: 40 quintals of potato, three
+Punjab mandis, September 2026 prices flagged as stale. Distances were typed
+in for illustration; every placeholder-rate warning is shown.}
 \label{fig:ui}
 \end{figure*}
 
@@ -476,7 +475,7 @@ canonical: at eight vehicle classes the enumeration takes 3.37\,s against
 \begin{figure}[!t]
 \centering
 \begin{tikzpicture}
-\begin{semilogyaxis}[width=\columnwidth, height=4.0cm,
+\begin{semilogyaxis}[width=\columnwidth, height=2.9cm,
     xmin=1, xmax=13, xtick={2,5,8,12},
     xlabel={Vehicle classes ($k$), 50-quintal load},
     ylabel={Runtime (s)}, ymin=1e-4, ymax=2e3,
@@ -597,12 +596,9 @@ input stands between the validated premise and the product claim: real
 rates. When they arrive they replace the placeholders as data, with a
 source and a date, and the same tested engine answers the question.
 
-The pilot serves the React client and FastAPI together on Render. It
-supports dated price browsing, mandi ranking, transport estimation and
-pooling with separate farmer lots. In a hosted calculator check, two
-40-quintal loads travelling 60\,km cost INR 6,400 separately and INR 3,700
-in one shared truck, a saving of INR 1,350 per farmer at the illustrative
-rates. The pilot runs at \url{https://mandiwise-1msv.onrender.com/}.
+In a hosted check on the Render pilot, two 40-quintal loads over 60\,km
+cost INR 6,400 apart and INR 3,700 in one shared truck, saving INR 1,350
+per farmer at the illustrative rates.
 
 \begin{thebibliography}{00}
 \bibitem{agmarknet}
@@ -629,18 +625,10 @@ Washington, DC, USA: Brookings Institution Press, 2001.
 \bibitem{scrypt}
 C. Percival and S. Josefsson, ``The scrypt password-based key derivation
 function,'' RFC 7914, IETF, Aug. 2016.
-\bibitem{fastapi}
-S. Ram\'{\i}rez, ``FastAPI.'' [Online]. Available:
-\url{https://fastapi.tiangolo.com}
-\bibitem{sqlalchemy}
-M. Bayer, ``SQLAlchemy and Alembic.'' [Online]. Available:
-\url{https://www.sqlalchemy.org}
-\bibitem{postgresql}
-PostgreSQL Global Development Group, ``PostgreSQL.'' [Online]. Available:
-\url{https://www.postgresql.org}
-\bibitem{react}
-Meta Open Source, ``React.'' [Online]. Available: \url{https://react.dev}
-\bibitem{vite}
-``Vite.'' [Online]. Available: \url{https://vite.dev}
+\bibitem{software}
+\raggedright Software used: FastAPI (\url{https://fastapi.tiangolo.com}); SQLAlchemy and
+Alembic (\url{https://www.sqlalchemy.org}); PostgreSQL
+(\url{https://www.postgresql.org}); React (\url{https://react.dev}); Vite
+(\url{https://vite.dev}).
 \end{thebibliography}
 \end{document}

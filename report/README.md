@@ -1,7 +1,7 @@
 # MandiWise IEEE report
 
 `mandiwise.tex` is the implementation report: IEEEtran conference format, two columns. It runs to
-five pages, references included. Every chart is drawn with pgfplots from the CSV files in `data/`;
+four pages, references included. Every chart is drawn with pgfplots from the CSV files in `data/`;
 the only images are the UI screenshots in `figures/`.
 
 ## Build
