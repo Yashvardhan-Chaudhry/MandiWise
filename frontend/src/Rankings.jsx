@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import { api, money, candidateMarkets } from "./lib";
 
-export default function Rankings({ t }) {
+export default function Rankings({ t, caption }) {
   const [crops, setCrops] = useState([]),
     [crop, setCrop] = useState("");
   const [markets, setMarkets] = useState([]),
     [selected, setSelected] = useState({});
-  const [quantity, setQuantity] = useState(""),
-    [origin, setOrigin] = useState("");
+  const [quantity, setQuantity] = useState("10"),
+    [origin, setOrigin] = useState("Nabha");
   const [result, setResult] = useState(null),
     [error, setError] = useState("");
   const [loading, setLoading] = useState(true),
@@ -28,6 +28,7 @@ export default function Rankings({ t }) {
       .then((data) => {
         if (active) {
           setCrops(data.commodities);
+          setCrop(current => current || (data.commodities.includes("Potato") ? "Potato" : data.commodities[0] || ""));
           setLoading(false);
         }
       })
@@ -48,7 +49,9 @@ export default function Rankings({ t }) {
     api(`/v1/markets?commodity=${encodeURIComponent(crop)}`)
       .then((data) => {
         if (active) {
-          setMarkets(candidateMarkets(data.markets));
+          const options = candidateMarkets(data.markets);
+          setMarkets(options);
+          setSelected(Object.fromEntries(options.slice(0, 10).map((market, index) => [market.id, String(25 + index * 10)])));
           setLoading(false);
         }
       })
@@ -101,7 +104,7 @@ export default function Rankings({ t }) {
       <div className="heading">
         <div>
           <p className="eyebrow">MANDIWISE / PUNJAB</p>
-          <h1>{t("rankings")}</h1>
+          <h1>{t("rankings")}{caption("rankings")}</h1>
           <p>{t("rankIntro")}</p>
         </div>
       </div>
@@ -152,7 +155,7 @@ export default function Rankings({ t }) {
             >
               <option value="">{t("rankSelectCrop")}</option>
               {crops.map((c) => (
-                <option key={c}>{c}</option>
+                <option key={c} value={c}>{t("crop:"+c)}</option>
               ))}
             </select>
           </label>
@@ -191,7 +194,7 @@ export default function Rankings({ t }) {
                     onChange={(e) => {
                       invalidate();
                       const next = { ...selected };
-                      if (e.target.checked) next[m.id] = "";
+                      if (e.target.checked) next[m.id] = "25";
                       else delete next[m.id];
                       setSelected(next);
                     }}
@@ -239,7 +242,7 @@ export default function Rankings({ t }) {
             {t("rankResults")} — {origin}
           </h2>
           <p>
-            {result.commodity} · {result.quantity_quintals} {t("rankQuintals")}{" "}
+            {t("crop:"+result.commodity)} · {result.quantity_quintals} {t("rankQuintals")}{" "}
             · {t("rankAsOf")}: {result.as_of}
           </p>
           {result.is_demo && (

@@ -9,4 +9,4 @@ echo.
 echo   For the farmer interface, also run START_FRONTEND.cmd
 echo   Then open http://127.0.0.1:5173/#rankings
 echo.
-call "%~dp0backend\START_DEMO.cmd"
+call "%~dp0backend\START_DEMO.cmd" --no-browser

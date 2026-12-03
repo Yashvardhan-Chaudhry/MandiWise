@@ -10,7 +10,7 @@ from mandiwise_transport.presentation import create_demo_app
 from mandiwise_transport.services import today
 
 HEADERS = {"X-MandiWise-Request": "portal", "Origin": "http://testserver"}
-PASSWORD = "a long test password sentence"
+PASSWORD = "Abcdef1!"
 
 
 @pytest.fixture

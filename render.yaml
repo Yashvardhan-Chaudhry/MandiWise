@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: mandiwise
+    runtime: docker
+    plan: free
+    branch: deploy/free-web
+    healthCheckPath: /health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false

@@ -2,9 +2,11 @@
 
 import hashlib
 import hmac
+import os
 import secrets
 import threading
 import time
+import unicodedata
 from datetime import date
 from decimal import Decimal
 from importlib.resources import files
@@ -40,7 +42,7 @@ _attempts = {}
 def check_origin(request):
     origin = request.headers.get("origin")
     if request.headers.get("X-MandiWise-Request") != "portal" or (
-        origin and origin != str(request.base_url).rstrip("/")
+        origin and origin != (os.getenv("RENDER_EXTERNAL_URL") or str(request.base_url)).rstrip("/")
     ):
         raise svc.DomainError("bad_origin", "Open the portal on this server and retry", 403)
 
@@ -74,10 +76,18 @@ class Credentials(BaseModel):
 class Registration(Credentials):
     name: Text
     village: Text
-    password: Annotated[str, Field(min_length=15, max_length=128)]
+    password: Annotated[str, Field(min_length=8, max_length=128)]
 
     @model_validator(mode="after")
     def nonblank(self):
+        password = self.password
+        if not (
+            any("A" <= c <= "Z" for c in password)
+            and any("a" <= c <= "z" for c in password)
+            and any("0" <= c <= "9" for c in password)
+            and any(unicodedata.category(c)[0] in "PS" for c in password)
+        ):
+            raise ValueError("Use an uppercase letter, lowercase letter, digit and special character")
         self.name, self.village = self.name.strip(), self.village.strip()
         if not self.name or not self.village:
             raise ValueError("Enter your name and village")
@@ -90,7 +100,7 @@ def signed_in(response, request, user):
         issue_token(user.id, request.app.state.jwt_secret, 12),
         httponly=True,
         samesite="strict",
-        secure=request.url.scheme == "https",
+        secure=bool(os.getenv("RENDER_EXTERNAL_URL")) or request.url.scheme == "https",
         max_age=43200,
         path="/",
     )

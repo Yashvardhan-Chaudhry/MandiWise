@@ -109,7 +109,7 @@ input[type="checkbox"] {
 .sidebar {
   background: #143c31;
   color: #e7eee5;
-  padding: 34px 24px;
+  padding: 22px 18px;
   position: sticky;
   top: 0;
   height: 100vh;
@@ -152,7 +152,7 @@ input[type="checkbox"] {
   font-size: 17px;
 }
 .region {
-  margin: 30px 0;
+  margin: 18px 0;
   color: #c6d8be;
   border: 1px solid #3b5a49;
   padding: 10px 14px;
@@ -175,7 +175,7 @@ input[type="checkbox"] {
 }
 .sidebar nav a {
   text-decoration: none;
-  padding: 14px 12px;
+  padding: 10px 12px;
   font-size: 14px;
   color: #bfd0c1;
   border-radius: 8px;
@@ -183,7 +183,7 @@ input[type="checkbox"] {
   align-items: center;
   gap: 14px;
 }
-.sidebar nav a span {
+.sidebar nav a > [aria-hidden="true"] {
   font-size: 21px;
   width: 24px;
   text-align: center;
@@ -215,7 +215,7 @@ input[type="checkbox"] {
   min-width: 0;
 }
 .topbar {
-  height: 92px;
+  height: 72px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -248,7 +248,7 @@ input[type="checkbox"] {
 main {
   max-width: 1450px;
   margin: 0 auto;
-  padding: 34px 40px 60px;
+  padding: 24px 32px 48px;
   outline: none;
 }
 .hero {
@@ -274,7 +274,7 @@ main {
   font-weight: 700;
 }
 .hero h1 {
-  font-size: clamp(32px, 3.7vw, 52px);
+  font-size: clamp(28px, 3vw, 44px);
   max-width: 520px;
   line-height: 1.12;
   margin: 23px 0 18px;
@@ -859,7 +859,7 @@ footer {
     padding: 10px 12px;
     font-size: 12px;
   }
-  .sidebar nav a span {
+  .sidebar nav a > [aria-hidden="true"] {
     display: none;
   }
   .topbar {
@@ -891,7 +891,7 @@ footer {
     padding: 28px;
   }
   .hero h1 {
-    font-size: 38px;
+    font-size: 32px;
   }
   .hero .actions {
     flex-direction: row;
@@ -1057,4 +1057,58 @@ footer {
 }
 .ranking-results {
   overflow-wrap: anywhere;
+}
+.account-entry {
+  min-height: 100svh; display: grid; grid-template-columns: 1.1fr 1fr;
+  align-items: center; gap: clamp(2rem, 7vw, 8rem); max-width: none;
+  padding: clamp(1.5rem, 7vw, 8rem);
+  background: radial-gradient(circle at 15% 75%, #356c54, transparent 48%), #103c32;
+}
+.account-story { color: #f6f4df; max-width: 34rem; }
+.account-story h1 { font: 700 clamp(2.8rem, 6.4vw, 6.2rem)/1.05 Georgia, serif; letter-spacing: -.045em; color: #e4ce84; margin: 0 0 1rem; }
+.account-story .account-tagline { font: 500 clamp(1.35rem, 2.3vw, 2rem)/1.25 Georgia, serif; color: inherit; margin: 0 0 .75rem; }
+.account-story p { color: #e1e9d9; line-height: 1.65; }
+.account-entry form { background: #fffdf6; padding: clamp(1.4rem, 4vw, 3rem); border-radius: 20px; display: grid; gap: 1rem; box-shadow: 0 22px 60px #08261f55; }
+.hero { border-bottom: 4px solid #d9bc73; }
+@media (max-width: 760px) {
+  .account-entry { grid-template-columns: 1fr; align-content: center; gap: 1.5rem; }
+  .account-story h1 { margin-top: .75rem; }
+}
+
+.sidebar nav a > [aria-hidden="true"] {
+  flex: 0 0 24px;
+}
+.sidebar nav a > span:last-child {
+  min-width: 0;
+  line-height: 1.35;
+}
+@media (min-width: 761px) {
+  .sidebar { overflow-y: auto; }
+  .sidebar nav { gap: 4px; }
+  .sidebar nav a { gap: 9px; }
+}
+.account-entry form {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .85rem;
+  padding: clamp(1.15rem, 3vw, 2.25rem);
+}
+.account-entry .heading {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+  margin-bottom: .35rem;
+}
+.account-entry .heading h2,
+.account-entry button {
+  white-space: nowrap;
+}
+.account-entry .heading select {
+  width: 9rem;
+  max-width: 100%;
+  font-size: .875rem;
+}
+@media (max-width: 760px) {
+  .sidebar nav a { flex-shrink: 0; }
+  .account-entry { grid-template-columns: minmax(0, 1fr); }
 }

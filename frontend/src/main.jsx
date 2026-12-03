@@ -83,7 +83,7 @@ function App() {
     }),
     [route, setRoute] = useState(location.hash.slice(1) || "home"),
     [user, setUser] = useState(null),
-    [auth, setAuth] = useState(false),
+    [checkingSession, setCheckingSession] = useState(true),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const t = translator(locale),
@@ -110,7 +110,7 @@ function App() {
       .then(setUser)
       .catch((e) => {
         if (e.status !== 401) setError(e.message);
-      });
+      }).finally(() => setCheckingSession(false));
   }, []);
   const run = async (fn) => {
     if (guard.current) return;
@@ -131,21 +131,26 @@ function App() {
   };
   const requireUser = () => {
     if (user) return true;
-    setAuth(true);
     return false;
   };
+  function caption(key) {
+    if (!["hi","pa"].includes(locale)) return null;
+    return <small lang="en" style={{display:"block",fontSize:"0.75em",fontWeight:400}}>{translator("en")(key)}</small>;
+  }
   const value = {
-    t,
+    t, caption, locale, setLocale,
     user,
     setUser,
     run,
     busy,
     go,
     requireUser,
-    setAuth,
+    setError,
     error,
   };
   const section = route.split("/")[0];
+  if (checkingSession) return <main role="status">{t("loading")}</main>;
+  if (!user) return <Context.Provider value={value}><Auth /></Context.Provider>;
   return (
     <Context.Provider value={value}>
       <a className="skip" href="#main">
@@ -158,7 +163,7 @@ function App() {
               m<span>↗</span>
             </span>
             <span>
-              MandiWise<small>GROW TOGETHER</small>
+              MandiWise<small>{t("grow")}</small>
             </span>
           </a>
           <div className="region">
@@ -181,18 +186,18 @@ function App() {
                 aria-current={section === key ? "page" : undefined}
               >
                 <span aria-hidden="true">{icon}</span>
-                {t(key)}
+                <span>{t(key)}{caption(key)}</span>
               </a>
             ))}
           </nav>
           <div className="sidebar-note">
-            <b>Built around farmers.</b>
+            <b>{t("built")}</b>
             <p>
-              Pool the vehicle.
+              {t("poolVehicle")}
               <br />
-              Keep your produce yours.
+              {t("keepProduce")}
             </p>
-            <span>STUDENT PROJECT · LOCAL PILOT</span>
+            <span>{t("pilot")}</span>
           </div>
         </aside>
         <div className="body">
@@ -225,7 +230,6 @@ function App() {
                   </option>
                 ))}
               </select>
-              {user ? (
                 <>
                   <span className="user-name">{user.name}</span>
                   <Button
@@ -241,9 +245,6 @@ function App() {
                     {t("logout")}
                   </Button>
                 </>
-              ) : (
-                <Button onClick={() => setAuth(true)}>{t("login")}</Button>
-              )}
             </div>
           </header>
           <main id="main" tabIndex="-1">
@@ -272,7 +273,7 @@ function App() {
             {section === "home" ? (
               <Home />
             ) : section === "rankings" ? (
-              <Rankings t={t} />
+              <Rankings t={t} caption={caption} />
             ) : section === "markets" ? (
               <Markets />
             ) : section === "transport" ? (
@@ -285,16 +286,15 @@ function App() {
           </main>
           <footer>
             {t("unit")}{" "}
-            <span>MandiWise · Punjab · No payments or booking guarantees</span>
+            <span>{t("footer")}</span>
           </footer>
         </div>
       </div>
-      {auth && <Auth close={() => setAuth(false)} />}
     </Context.Provider>
   );
 }
 function Home() {
-  const { t, go } = useApp();
+  const { t, go, caption } = useApp();
   return (
     <>
       <div className="hero">
@@ -318,34 +318,34 @@ function Home() {
             ▰<span>●　●</span>
           </div>
           <div className="art-label">
-            YOUR NEXT JOURNEY
+            {t("nextJourney")}
             <br />
-            <b>Better, together.</b>
+            <b>{t("together")}</b>
           </div>
         </div>
       </div>
       <div className="stats">
         <div>
-          <span>FOCUS REGION</span>
-          <strong>Punjab</strong>
+          <span>{t("regionTitle")}{caption("regionTitle")}</span>
+          <strong>{t("punjabName")}</strong>
           <small>{t("punjab")}</small>
         </div>
         <div>
-          <span>PRICE SNAPSHOTS</span>
+          <span>{t("snapshots")}</span>
           <strong>
-            02 <small>days captured</small>
+            02 <small>{t("daysCaptured")}</small>
           </strong>
-          <small>04 & 07 Sep 2026 · not live</small>
+          <small>04 & 07 / 09 / 2026 · {t("historical")}</small>
         </div>
         <div>
-          <span>YOUR PRODUCE</span>
-          <strong>Always yours</strong>
-          <small>Shared transport, separate lots</small>
+          <span>{t("produce")}</span>
+          <strong>{t("ownership")}</strong>
+          <small>{t("separate")}</small>
         </div>
       </div>
       <div className="heading">
         <h2>{t("how")}</h2>
-        <span className="muted">From your farm to the right journey.</span>
+        <span className="muted">{t("journey")}</span>
       </div>
       <div className="feature-grid">
         {[
@@ -354,13 +354,13 @@ function Home() {
             "transport",
             "02",
             t("step2"),
-            "Compare whole-vehicle choices and see exactly how each share is calculated.",
+            t("compareVehicles"),
           ],
           [
             "pools",
             "03",
             t("step3"),
-            "Create a trip, review requests and coordinate with approved members.",
+            t("coordinate"),
           ],
         ].map(([path, n, title, text]) => (
           <a className="feature card" key={path} href={`#${path}`}>
@@ -391,8 +391,7 @@ function Markets() {
   return (
     <>
       <Heading
-        title={t("markets")}
-        subtitle="Dated observations. Transparent sources. No hidden assumptions."
+        title={t("markets")} subtitle={t("historical")}
       />
       <Notice warning>
         <b>{t("historical")}</b>
@@ -404,7 +403,7 @@ function Markets() {
           <select value={crop} onChange={(e) => setCrop(e.target.value)}>
             <option value="">{t("all")}</option>
             {[...new Set(snapshot.map((r) => r.commodity))].sort().map((x) => (
-              <option key={x}>{x}</option>
+              <option key={x} value={x}>{t("crop:"+x)}</option>
             ))}
           </select>
         </label>
@@ -428,7 +427,7 @@ function Markets() {
         />
       </div>
       <div className="heading">
-        <h2>{rows.length} observations</h2>
+        <h2>{rows.length} {t("observations")}</h2>
         <span className="muted">
           {t("source")}: AGMARKNET / data.gov.in · 07 Sep 2026
         </span>
@@ -442,7 +441,7 @@ function Markets() {
             <span className="tag">{r.district}</span>
             <h2>{r.market}</h2>
             <p className="muted">
-              {r.commodity} · {r.variety} · {r.grade}
+              {t("crop:"+r.commodity)} · {r.variety} · {r.grade}
             </p>
             <p className="price">{money(r.modal_price)}</p>
             <span className="muted">{t("modal")}</span>
@@ -463,9 +462,9 @@ function Markets() {
         <h2>{t("netTitle")}</h2>
         <p>{t("netNotice")}</p>
         <p>
-          12 rows below the project’s ₹50/quintal screening floor are excluded
-          from this snapshot view. Raw data remains unchanged. This is not a
-          quality guarantee.
+{t("screening")}
+
+
         </p>
       </div>
     </>
@@ -541,7 +540,7 @@ function Transport() {
     <>
       <Heading
         title={t("transport")}
-        subtitle="Choose the load. Check every rupee. Share the journey."
+        subtitle={t("unit")}
       />
       <Notice warning>{t("rateNotice")}</Notice>
       <form
@@ -704,8 +703,8 @@ function Quote({ result }) {
         </table>
       </div>
       <p className="muted">
-        Share = your quintals ÷ group quintals × transport total. The backend
-        distributes remaining paise so shares add up exactly.
+{t("formula")}
+
       </p>
       {result.warnings?.map((w) => (
         <p className="muted" key={w}>
@@ -715,17 +714,16 @@ function Quote({ result }) {
     </section>
   );
 }
-function Auth({ close }) {
-  const { t, run, setUser, busy, error } = useApp();
+function Auth() {
+  const { t, locale, setLocale, run, setUser, busy, error, setError } = useApp();
   const [register, setRegister] = useState(false);
-  const dialog = useRef(null);
-  useEffect(() => {
-    dialog.current.showModal();
-    const el = dialog.current;
-    return () => el.close();
-  }, []);
   return (
-    <dialog ref={dialog} onCancel={close}>
+    <main className="account-entry">
+      <section className="account-story">
+        <h1>MandiWise</h1>
+        <p className="account-tagline">{t("welcome")}</p>
+        <p>{t("intro")}</p>
+      </section>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -734,15 +732,12 @@ function Auth({ close }) {
             setUser(
               await api(`/portal/api/${register ? "register" : "login"}`, body),
             );
-            close();
           });
         }}
       >
         <div className="heading">
           <h2>{t(register ? "register" : "login")}</h2>
-          <button type="button" onClick={close} aria-label={t("close")}>
-            ×
-          </button>
+<select aria-label="Language" value={locale} onChange={e=>setLocale(e.target.value)}>{locales.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select>
         </div>
         {register && (
           <>
@@ -767,15 +762,16 @@ function Auth({ close }) {
           name="password"
           required
           type="password"
-          minLength={register ? 15 : 1}
+          minLength={register ? 8 : 1}
+          pattern={register ? String.raw`(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[\p{P}\p{S}]).{8,128}` : undefined}
           maxLength={128}
           autoComplete={register ? "new-password" : "current-password"}
         />
-        <p className="muted">{t("passwordHint")}</p>
+        {register && <p className="muted">{t("passwordHint")}</p>}
         <Button type="submit">
           {busy ? t("working") : t(register ? "register" : "login")}
         </Button>
-        <Button secondary onClick={() => setRegister(!register)}>
+        <Button secondary onClick={() => { setError(""); setRegister(!register); }}>
           {t(register ? "login" : "register")}
         </Button>
         {error && (
@@ -784,7 +780,7 @@ function Auth({ close }) {
           </p>
         )}
       </form>
-    </dialog>
+    </main>
   );
 }
 function LotFields() {
@@ -793,16 +789,16 @@ function LotFields() {
     <div className="grid2">
       <Field
         label={t("quantity")}
-        name="quantity_quintals"
+        name="quantity_quintals" defaultValue="10"
         type="number"
         required
         min=".01"
         max="1000"
         step=".01"
       />
-      <Field label={t("variety")} name="variety" required maxLength={160} />
-      <Field label={t("grade")} name="grade" required maxLength={160} />
-      <Field label={t("condition")} name="condition" required maxLength={500} />
+      <Field label={t("variety")} name="variety" defaultValue="Local" required maxLength={160} />
+      <Field label={t("grade")} name="grade" defaultValue="A" required maxLength={160} />
+      <Field label={t("condition")} name="condition" defaultValue="Packed in bags" required maxLength={500} />
     </div>
   );
 }
@@ -953,9 +949,10 @@ function Pools({ route }) {
     </>
   );
 }
+const tripExample = {origin:"Nabha",destination:"Patiala APMC",district:"Patiala",commodity:"Potato",pickup_description:"Nabha bus stand, 8 AM"};
 function NewTrip() {
   const { t, run, go } = useApp();
-  const [vehicles, setVehicles] = useState(() => [blankVehicle()]);
+  const [vehicles, setVehicles] = useState(initialVehicles);
   return (
     <>
       <Heading title={t("newTrip")} subtitle={t("tripIntro")} />
@@ -1007,20 +1004,21 @@ function NewTrip() {
                 key={name}
                 label={t(label)}
                 name={name}
+                defaultValue={tripExample[name]}
                 required
                 maxLength={name === "pickup_description" ? 500 : 160}
               />
             ))}
             <Field
               label={t("travel")}
-              name="travel_date"
+              name="travel_date" defaultValue={indiaToday()}
               type="date"
               min={indiaToday()}
               required
             />
             <Field
               label={t("distance")}
-              name="distance_km"
+              name="distance_km" defaultValue="25"
               type="number"
               min=".001"
               max="2000"
@@ -1029,7 +1027,7 @@ function NewTrip() {
             />
             <Field
               label={t("maxLoad")}
-              name="max_quantity_quintals"
+              name="max_quantity_quintals" defaultValue="40"
               type="number"
               min=".01"
               max="1000"
@@ -1038,9 +1036,9 @@ function NewTrip() {
             />
           </div>
           <p className="muted">
-            {t("state")}: Punjab. Pickup and destination must currently share
-            the entered district; cross-district trip metadata needs a backend
-            change.
+{t("districtLimit")}
+
+
           </p>
         </section>
         <section className="card">
@@ -1263,7 +1261,7 @@ function Trip({ id }) {
             run(() => action("transition", body));
           }}
         >
-          <h2>Trip management</h2>
+          <h2>{t("manage")}</h2>
           {trip.state === "LOCKED" && (
             <Field
               label={t("reference")}
@@ -1292,8 +1290,8 @@ function Trip({ id }) {
             ))}
           </div>
           <p className="muted">
-            Review all pending requests before locking. Dispatch requires a
-            transport reference; completion/cancellation requires a note.
+{t("manageNote")}
+
           </p>
         </form>
       )}
@@ -1357,16 +1355,16 @@ function Help() {
     <>
       <Heading
         title={t("help")}
-        subtitle="What is working, what the numbers mean, and what comes next."
+        subtitle={t("health")}
       />
       <div className="grid2">
         <section className="card">
           <h2>{t("implemented")}</h2>
           <ul>
-            <li>Backend-calculated vehicle combinations and cost shares.</li>
-            <li>Saved accounts, trip discovery and membership approval.</li>
-            <li>Pool lifecycle, private shares and approved-member chat.</li>
-            <li>Read-only view of committed Punjab price observations.</li>
+<li>{t("costHelp")}</li>
+<li>{t("accountHelp")}</li>
+<li>{t("poolHelp")}</li>
+<li>{t("marketHelp")}</li>
             <li>
               {t("rankIntro")} {t("rankDemo")}
             </li>
@@ -1376,31 +1374,31 @@ function Help() {
           <h2>{t("pending")}</h2>
           <ul>
             <li>
-              Verified rates and automatic distances for net-return rankings.
+{t("futureRates")}
             </li>
-            <li>Scheduled fresh prices, sourced fees and road distances.</li>
+<li>{t("futurePrices")}</li>
             <li>
-              Current liquidity signal: two snapshot days are insufficient.
+{t("futureDemand")}
             </li>
             <li>
-              Human-reviewed Hindi/Punjabi translations and public hosting.
+{t("review")}
             </li>
           </ul>
         </section>
         <section className="card">
           <h2>{t("health")}</h2>
           <p>
-            Historical CEDA: 16,907 rows, seven Patiala-district mandis, eight
-            crops, October 2023–October 2025. Grades are missing.
+{t("ceda")}
+
           </p>
           <p>
-            AGMARKNET snapshots: 836 rows over 4 and 7 September 2026, 50 market
-            names. This frontend displays the latter snapshot with basic price
-            screening.
+{t("agmark")}
+
+
           </p>
           <p>
-            Historical observations are not today's selling prices. No demand or
-            price forecast is offered.
+{t("forecast")}
+
           </p>
         </section>
         <section className="card">
@@ -1417,12 +1415,12 @@ function Help() {
         </section>
       </div>
       <Notice warning>
-        Never use the default vehicle rates as a real quotation. This local
-        prototype does not book a driver, collect payment or verify farmer
-        identities.
+{t("booking")}
+
+
       </Notice>
-      <a href="http://127.0.0.1:8001/demo" target="_blank" rel="noreferrer">
-        Open the original calculator ↗
+      <a href={import.meta.env.DEV ? "http://127.0.0.1:8001/demo" : "/demo"} target="_blank" rel="noreferrer">
+{t("original")}
       </a>
     </>
   );
