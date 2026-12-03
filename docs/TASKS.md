@@ -11,7 +11,7 @@ Format: `[ ] Task — claimed by: — what "done" looks like`
 The prepared contribution includes the transport backend, exact vehicle
 selection/cost split, saved pool lifecycle, calculator and farmer-connection prototype
 was merged into `main` on 2026-09-17 (`af72340`; the review branch was deleted 2026-11-19). See
-[`transport/CONTRIBUTION.md`](transport/CONTRIBUTION.md) for scope, setup and review checks.
+`backend/README.md` for scope and setup.
 The stage checkboxes below were brought up to date on 2026-11-20 to match what is on `main`.
 `[~]` marks a task that is partly done; the line says what is missing.
 
@@ -100,9 +100,23 @@ tasks first. Line references are to the code as merged on 2026-09-17.
 - [ ] Protect or unmount `POST /demo/calculate` — claimed by: Dhrity — done looks like: the endpoint is either authenticated and rate-limited, or its router is mounted only by the local demo launcher. It is currently unauthenticated and unthrottled, mounted on the main app at `api.py:115`, and runs an O(quantity × vehicles) dynamic program that reaches roughly 1.2 million operations at the limits the API itself documents.
 - [ ] Carry rate provenance through to the pooling UI — claimed by: Dhrity — done looks like: a rate shown to a user is shown with its source, effective date and demo/real flag. `/v1` returns `rate_source`, effective dates and `is_demo`, but `pooling.js:383-438` and `portal.py:177-195` drop all three, so rates display bare — against "every price carries its reporting date" and against the project's own rule that rates are traceable to a source. The calculator view already does this correctly; the pooling view is where it is lost.
 
+### Further backend defects — found 2026-11-19, claimed by Dhrity
+
+Found while re-verifying the audit. Line references are to `main` as of 2026-11-19.
+
+- [ ] **Test dates follow the machine clock while the server uses India's date** — claimed by: Dhrity — `backend/tests/conftest.py:42` and `test_api.py:79` call `date.today()`, but `services.today()` is IST. Between 18:30 and 23:59 UTC, when CI runs on UTC, pool creation returns `past_trip`: simulating an IST date one day ahead gave 8 failed, 42 passed. Done looks like: tests take their dates from `services.today()` or pin the clock with `monkeypatch`, and that simulation passes. Do this first; it protects every later PR.
+- [ ] **A rejected farmer can re-request immediately and block the lock** — claimed by: Dhrity — `api.py:305-314` lets a REJECTED row go back to PENDING, and a PENDING member makes LOCKED impossible. Done looks like: a rejection sticks for that pool, or the coordinator can clear it, with a test.
+- [ ] **`join` takes no `expected_version`** — claimed by: Dhrity — `api.py:297-321` (`JoinInput`, `schemas.py:112-116`), unlike every other pool write. Done looks like: `join` accepts the version the client saw, and a stale version gets 409.
+- [ ] **Posting a trip writes into the shared admin catalogue** — claimed by: Dhrity — `portal.py:243-259` creates `Location` rows that any user then sees in `GET /v1/locations`, although catalogue writes are meant to be admin-only. Done looks like: user-entered places are kept apart from the curated catalogue, or are clearly labelled as user-entered.
+- [ ] **Root tests use the superseded base-0 rate card** — claimed by: Dhrity — `tests/test_recommendation.py:15-16` (Tempo: base ₹0, ₹75/km). Done looks like: either the tests load `data/vehicle_rates.json` with new hand-computed expectations, or the card is labelled as a fixture. Switching blindly fails `test_mandis_are_ordered_by_net_not_headline_price` (₹48,560 against ₹42,480).
+- [ ] **Small: member cap, throttle table, float distance** — claimed by: Dhrity —
+  - the 50-member cap counts rejected and withdrawn rows (`api.py:307`);
+  - once the in-process throttle table exceeds 10,000 keys it locks out everyone (`portal.py:55`);
+  - portal summaries return `distance_km` as a float (`portal.py:189`).
+
 ### Shared — either module
 
-- [ ] Re-run the transport data review over the full corpus — claimed by: — done looks like: `docs/TRANSPORT_DATA_REVIEW.md` reports counts computed over all 12 files now in `data/`, not the 5 that existed when it was written. The document has a dated scope note saying what it was computed over; that note comes out when the numbers are recomputed. Reproduce with `python scripts/study_data.py --data-dir ../data` from `backend/`; do not estimate or scale the old figures.
+- [x] ~~Re-run the transport data review over the full corpus~~ — retired 2026-12-03: `docs/TRANSPORT_DATA_REVIEW.md` was deleted as superseded by `research/findings.md`, which covers the full committed corpus — done looks like: `docs/TRANSPORT_DATA_REVIEW.md` reports counts computed over all 12 files now in `data/`, not the 5 that existed when it was written. The document has a dated scope note saying what it was computed over; that note comes out when the numbers are recomputed. Reproduce with `python scripts/study_data.py --data-dir ../data` from `backend/`; do not estimate or scale the old figures.
 
 ## Internationalisation — added 2026-09-17
 
@@ -123,7 +137,7 @@ ta, kn, ml, or, as. Only en/hi/pa get populated catalogues — the other ten are
 
 ## Ranking API — added 2026-11-19
 
-- [x] Ranking endpoint — claimed by: Yashvardhan — **done 2026-11-19**: `GET /v1/commodities`, `GET /v1/markets`, `POST /v1/rankings` (`backend/src/mandiwise_transport/rankings.py`, `pricing.py`). Public, read-only, input-capped and throttled; reads committed snapshots and placeholder rate files; every response carries dates, stale flags, sources and placeholder warnings. Contract for the client is in `docs/handoff/SARTHAK_FRONTEND.md`.
+- [x] Ranking endpoint — claimed by: Yashvardhan — **done 2026-11-19**: `GET /v1/commodities`, `GET /v1/markets`, `POST /v1/rankings` (`backend/src/mandiwise_transport/rankings.py`, `pricing.py`). Public, read-only, input-capped and throttled; reads committed snapshots and placeholder rate files; every response carries dates, stale flags, sources and placeholder warnings. The request and response shapes are pinned by `backend/tests/test_rankings.py`.
 - [ ] Source a real market-fee (cess) rate and commission/handling rates for Punjab, with source and effective date, into `data/market_rates.json` (later a `rate_config` table) — claimed by: — done looks like: no PLACEHOLDER marker in the file and the zero-fee warning disappears because the fee is real
 - [x] React + Vite client (Stage 5) — claimed by: Sarthak — **merged 2026-11-19** (PR #4). Checked: 7 frontend tests, build, and a live ranking run at desktop and 390 px
 - [ ] Move the `#markets` explorer onto `GET /v1/commodities` + `GET /v1/markets` — claimed by: Sarthak — done looks like: `frontend/src/main.jsx` no longer imports `data/punjab_2026-09-07.json`, and `lib.marketRows` (a JS copy of the ₹50 floor and min/max rule) is deleted

@@ -123,12 +123,10 @@ The feed provides state, district, market, commodity, variety, grade, date, and 
 | File | Contents |
 |---|---|
 | `docs/ARCHITECTURE.md` | System design, pipeline, entities |
-| `docs/DOMAIN.md` | How mandis, commission agents and the deduction stack actually work |
 | `docs/DECISIONS.md` | Every decision and why — append-only |
 | `docs/IMPROVEMENTS.md` | Backlog |
 | `research/` | Data analysis supporting the design (`findings.md`, `engine_benchmark.md`, `report_figures.py`) |
 | `docs/TASKS.md` | What is open and who has claimed it |
-| `docs/DEMO_BRIEF.md`, `docs/DEMO_RUNBOOK.md` | The shared presentation story and the demo script |
 | `report/` | The IEEE report (LaTeX) and the data behind its charts |
 
 ---
@@ -145,7 +143,6 @@ and persisted coordinator-managed pools. See its README for local setup, a runna
 synthetic demo and API integration. Real transport quotes require separately sourced
 rates and distances; the existing price datasets do not provide them.
 
-Dataset review: [`docs/TRANSPORT_DATA_REVIEW.md`](docs/TRANSPORT_DATA_REVIEW.md).
 
 ### Run the transport pooling system
 
@@ -161,9 +158,7 @@ repository root. The first launch installs dependencies; keep its terminal open.
 - Farmer portal: <http://127.0.0.1:8001/pooling> — accounts, trip discovery, join approval,
   saved groups and approved-member chat. Use two accounts in separate browser sessions
   to demonstrate the workflow.
-- [Demo walkthrough](docs/transport/DEMO_GUIDE.md)
 - [Developer setup and API](backend/README.md)
-- [Contribution scope and review checklist](docs/transport/CONTRIBUTION.md)
 - [Implementation details and security limits](docs/transport/DEVELOPMENT.md)
 
 ### Repository map
@@ -178,7 +173,6 @@ src/mandiwise/             First recommendation engine (superseded for net
 tests/                     Tests for src/mandiwise/
 demo.py                    Runs the 40-quintal comparison above from
                            data/vehicle_rates.json and data/example_market_prices.csv
-CORE_ENGINE_README.md      Engine scope, quick start and what it does not yet do
 mandi_pull.py              data.gov.in AGMARKNET puller — daily live feed
 ceda_pull.py               CEDA puller — historical prices and arrival volumes
 backend/
@@ -190,12 +184,9 @@ backend/
   migrations/               Versioned database schema changes
   scripts/                  API demo client and dataset study
   README.md                 Developer setup
-docs/                      Architecture, decisions, tasks, domain notes, demo brief
-  handoff/                 Briefs for teammates (backend fixes, frontend)
+docs/                      Architecture, decisions (append-only), tasks, backlog
   frontend/                React client implementation notes
-  transport/               Transport demo, handoff and implementation guides
-  MILESTONE_2_3_IMPLEMENTATION.md  Mid-semester engine implementation evidence
-  TRANSPORT_DATA_REVIEW.md  Dataset review (counts are of an earlier snapshot)
+  transport/DEVELOPMENT.md Security limits and deployment gates for the backend
 data/                      Two kinds of file, not one:
                            - committed AGMARKNET and CEDA price snapshots
                            - vehicle_rates.json, the single placeholder rate card,
