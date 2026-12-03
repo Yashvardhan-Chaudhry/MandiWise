@@ -1,5 +1,7 @@
 # Net-realisation frontend integration — 19 November 2026
 
+> **Merged into `main` on 2026-11-19 (PR #4).** The branch names below describe how the work was developed; those branches have been deleted. Open follow-ups are in `docs/TASKS.md` under Stage 5.
+
 Supersedes the earlier frontend notes that ranking has no API or screen. Earlier test and upload statements describe their own checkpoints.
 
 ## Branch and dependency
@@ -34,6 +36,6 @@ Next team steps: review/integrate this frontend branch, source actual rates/dist
 
 ## Alignment with Yash's handoff
 
-Read `docs/handoff/SARTHAK_FRONTEND.md` from `origin/docs/report-and-handoffs` during upload preparation. Its first priority (ranking journey) is implemented here. Its next priorities remain: migrate the older price explorer from its bundled JSON/filter to the commodities/markets API, add report figures under `report/figures`, and obtain human translation verification. The ranking screen already uses the APIs; the old explorer still uses its original snapshot. Chat still uses manual refresh. Do not mark those remaining handoff items complete.
+The team handoff brief (since retired; its open items are in `docs/TASKS.md` Stage 5) was read during upload preparation. Its first priority (ranking journey) is implemented here. Its next priorities remain: migrate the older price explorer from its bundled JSON/filter to the commodities/markets API, add report figures under `report/figures`, and obtain human translation verification. The ranking screen already uses the APIs; the old explorer still uses its original snapshot. Chat still uses manual refresh. Do not mark those remaining handoff items complete.
 
 Proxy note: the existing client uses `changeOrigin: true` plus narrowly scoped translation of the two allowed local frontend Origin values to the backend origin. That differs from the handoff's simpler `changeOrigin: false` configuration but avoids its Host/Origin mismatch; prior real-cookie tests verified local writes succeed and foreign-origin writes fail. Keep this intentional distinction visible during integration review.

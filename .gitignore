@@ -52,3 +52,4 @@ data/_ceda_cache/
 # Report build output (compile on Overleaf or with tectonic; see report/README.md)
 report/*.pdf
 report/build/
+!report/mandiwise.pdf

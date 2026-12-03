@@ -1,7 +1,6 @@
 # MandiWise transport backend
 
 **Want to operate or present the calculation?** Start with
-[the demo guide](../docs/transport/DEMO_GUIDE.md) and double-click `START_DEMO.cmd`.
 It opens a simple form with inputs, results and a worked explanation at
 `http://127.0.0.1:8001/demo`. The API setup below is for developers integrating the full backend.
 
@@ -152,7 +151,6 @@ payment processor, price prediction, route optimiser, or produce quality verific
 
 ## Data findings
 
-See `../docs/TRANSPORT_DATA_REVIEW.md`. The snapshots contain price/arrival observations,
 **not transport rates, road distances or coordinates**. `seed-markets` imports only exact
 current-feed identities and sources. It deliberately does not merge CEDA names by fuzzy
 matching. Import is repeatable and leaves existing catalogue records untouched.
