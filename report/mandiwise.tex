@@ -75,9 +75,10 @@ advance. We then built a validated data pipeline, an exact
 dynamic-programming transport engine (zero disagreements with an
 independent implementation over 3,000 trials), a net-realisation ranking
 API, a pooling service with a server-enforced lifecycle, and a React
-client, covered by \TestsAll{} automated tests. Transport and fee rates are
-still unsourced placeholders, so the premise is validated but the claim
-that a farther mandi nets more is not yet proven.
+client, covered by \TestsAll{} automated tests. The integrated application
+is now hosted as a Punjab pilot. Transport and fee rates remain
+placeholders, so the estimated net returns still need validation with real
+rates.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -423,7 +424,7 @@ Capacity, cost split (FR8--9) & Built & Lock refuses any member loss\\
 Accounts (FR1) & Partial & Accounts, no profile editing\\
 Admin data (FR10) & Partial & Admin API, no admin screen\\
 13 languages & Partial & Registry built; hi/pa unverified\\
-Scheduled ingest, deploy & Planned & Manual pulls, local only\\
+Deploy and ingest & Partial & Render pilot; daily pulls planned\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -445,7 +446,8 @@ pool's version on each write. The client does no financial arithmetic: it
 only converts kilograms to quintals for display. A registry of 13
 locales is built, including right-to-left Urdu, with Latin numerals in
 every language; Hindi and Punjabi strings are partial and await review by
-a speaker, so no locale is yet marked verified.
+a speaker, so no locale is yet marked verified. The Render pilot serves the
+React client and FastAPI service from the same origin.
 
 \begin{figure*}[!t]
 \centering
@@ -576,12 +578,12 @@ Sarthak Kaushik & Transport and pooling backend (packing engine, API, schema, mi
     liquidity on current data.
     \item \textbf{Manual inputs.} Distances are typed in; vehicle
     availability is assumed; prices are snapshots, not a live feed.
-    \item \textbf{Not deployed}, and Hindi and Punjabi text is not yet
-    verified by a speaker.
+    \item \textbf{Pilot scope.} Farmers arrange transport outside the
+    site. Hindi and Punjabi text still need review.
 \end{itemize}
-Next, in order: source real transport, commission and fee rates and re-run
-the validation on \emph{net} values, whatever it shows; schedule daily
-ingestion; finish and verify the translations; deploy.
+Next, source transport, commission and fee rates, then re-run the
+net-return validation. Schedule daily ingestion, add automatic
+road-distance lookup and review the Hindi and Punjabi translations.
 
 % =========================================================
 \section{Conclusion}
@@ -594,6 +596,13 @@ a net-realisation ranking API, a pooling service and a React client. One
 input stands between the validated premise and the product claim: real
 rates. When they arrive they replace the placeholders as data, with a
 source and a date, and the same tested engine answers the question.
+
+The pilot serves the React client and FastAPI together on Render. It
+supports dated price browsing, mandi ranking, transport estimation and
+pooling with separate farmer lots. In a hosted calculator check, two
+40-quintal loads travelling 60\,km cost INR 6,400 separately and INR 3,700
+in one shared truck, a saving of INR 1,350 per farmer at the illustrative
+rates. The pilot runs at \url{https://mandiwise-1msv.onrender.com/}.
 
 \begin{thebibliography}{00}
 \bibitem{agmarknet}
