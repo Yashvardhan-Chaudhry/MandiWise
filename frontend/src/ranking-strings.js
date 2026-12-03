@@ -1,4 +1,3 @@
-// English fallback until human-reviewed translations are supplied.
 export const rankingEnglish = {
   rankings: "Choose a mandi",
   rankIntro:
@@ -11,7 +10,7 @@ export const rankingEnglish = {
   rankSelectCrop: "Choose your crop",
   rankCandidates: "2. Select mandis to compare",
   rankDistances:
-    "Choose up to 10 mandis and enter road kilometres from your starting location to each one. No automatic routing is connected; we do not guess distances.",
+    "Choose up to 10 mandis. Distances are editable examples. Enter actual road distances before planning a trip.",
   rankCalculate: "Compare net returns",
   rankResults: "Your mandi comparison",
   rankQuintals: "quintals",
